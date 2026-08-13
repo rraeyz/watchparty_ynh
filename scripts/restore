@@ -1,7 +1,7 @@
 #!/bin/bash
 source /usr/share/yunohost/helpers
 
-ynh_script_progression --message="$app geri yükleniyor..." --weight=5
+ynh_script_progression --message="Restoring $app..." --weight=5
 
 #=================================================
 # DOCKER KONTROL
@@ -13,13 +13,13 @@ if ! command -v docker &>/dev/null; then
 fi
 
 #=================================================
-# KAYNAK KODU YENİDEN ÇEK
+# RE-CLONE SOURCE CODE
 #=================================================
 mkdir -p "$install_dir"
 git clone --depth 1 https://github.com/rraeyz/watchparty.git "$install_dir"
 
 #=================================================
-# YEDEKLENEN .env DOSYASINI GERİ YÜKLE
+# RESTORE BACKED-UP ENV FILE
 #=================================================
 ynh_restore_file --origin_path="$install_dir/.env"
 chmod 400 "$install_dir/.env"
@@ -41,4 +41,4 @@ ynh_add_systemd_config
 systemctl enable "$app.service" --quiet
 ynh_systemd_action --service_name="$app" --action="start"
 
-ynh_script_progression --message="$app geri yüklendi!" --last
+ynh_script_progression --message="$app restored!" --last

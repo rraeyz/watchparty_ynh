@@ -1,0 +1,25 @@
+version = "1.0"
+
+[main]
+name.en = "Configuration"
+
+    [main.youtube]
+    name.en = "YouTube integration"
+
+        [main.youtube.youtube_api_key]
+        ask.en = "YouTube Data API v3 key"
+        help.en = "Optional. Enables searching YouTube from the search box. Get a key at console.developers.google.com. Leave empty to disable search — pasting YouTube links still works."
+        type = "string"
+        default = ""
+        optional = true
+
+    [main.rooms]
+    name.en = "Room settings"
+
+        [main.rooms.room_capacity]
+        ask.en = "Maximum users per room"
+        help.en = "Set to 0 for unlimited."
+        type = "number"
+        default = 0
+        min = 0
+        max = 100

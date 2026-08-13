@@ -4,26 +4,26 @@ source /usr/share/yunohost/helpers
 #=================================================
 # DOCKER KURULUMU
 #=================================================
-ynh_script_progression --message="Docker kontrol ediliyor..." --weight=3
+ynh_script_progression --message="Checking Docker..." --weight=3
 
 if ! command -v docker &>/dev/null; then
-    ynh_script_progression --message="Docker kuruluyor..." --weight=5
+    ynh_script_progression --message="Installing Docker..." --weight=5
     curl -fsSL https://get.docker.com | bash
     systemctl enable docker
     systemctl start docker
 fi
 
 #=================================================
-# UYGULAMA DİZİNİNİ HAZIRLA
+# PREPARE APPLICATION DIRECTORY
 #=================================================
-ynh_script_progression --message="Dizin hazırlanıyor..." --weight=1
+ynh_script_progression --message="Preparing directories..." --weight=1
 
 mkdir -p "$install_dir"
 
 #=================================================
-# WATCHPARTY KAYNAK KODUNU ÇEK
+# FETCH WATCHPARTY SOURCE
 #=================================================
-ynh_script_progression --message="WatchParty kaynak kodu indiriliyor..." --weight=5
+ynh_script_progression --message="Fetching WatchParty source..." --weight=5
 
 git clone --depth 1 https://github.com/rraeyz/watchparty.git "$install_dir"
 
@@ -31,25 +31,29 @@ chown -R root:root "$install_dir"
 chmod -R 750 "$install_dir"
 
 #=================================================
-# ENV DOSYASINI OLUŞTUR
+# CREATE ENV FILE
 #=================================================
-ynh_script_progression --message=".env dosyası oluşturuluyor..." --weight=1
+ynh_script_progression --message="Creating .env file..." --weight=1
+
+# Default setting for the config panel
+room_capacity=0
+ynh_app_setting_set --app="$app" --key=room_capacity --value="$room_capacity"
 
 ynh_add_config --template="env" --destination="$install_dir/.env"
 chmod 400 "$install_dir/.env"
 chown root:root "$install_dir/.env"
 
 #=================================================
-# DOCKER COMPOSE OLUŞTUR
+# CREATE DOCKER COMPOSE
 #=================================================
-ynh_script_progression --message="Docker Compose yapılandırılıyor..." --weight=1
+ynh_script_progression --message="Configuring Docker Compose..." --weight=1
 
 ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docker-compose.yml"
 
 #=================================================
-# DOCKER IMAGE BUILD ET VE BAŞLAT
+# BUILD AND START DOCKER IMAGE
 #=================================================
-ynh_script_progression --message="Docker image build ediliyor (5-10 dakika sürebilir)..." --weight=20
+ynh_script_progression --message="Building Docker image (may take 5-10 minutes)..." --weight=20
 
 cd "$install_dir"
 docker compose build --no-cache
@@ -60,14 +64,14 @@ sleep 15
 #=================================================
 # NGINX YAPILANDIRMASI
 #=================================================
-ynh_script_progression --message="Nginx yapılandırılıyor..." --weight=2
+ynh_script_progression --message="Configuring NGINX..." --weight=2
 
 ynh_add_nginx_config
 
 #=================================================
-# SYSTEMD SERVİSİ
+# SYSTEMD SERVICE
 #=================================================
-ynh_script_progression --message="Systemd servisi oluşturuluyor..." --weight=1
+ynh_script_progression --message="Creating systemd service..." --weight=1
 
 ynh_add_systemd_config
 systemctl enable "$app.service" --quiet
@@ -81,4 +85,4 @@ ynh_use_logrotate
 #=================================================
 # TAMAMLANDI
 #=================================================
-ynh_script_progression --message="$app başarıyla kuruldu! https://$domain adresinden erişebilirsin." --last
+ynh_script_progression --message="$app installed successfully! Available at https://$domain" --last

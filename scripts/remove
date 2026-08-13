@@ -2,23 +2,23 @@
 source /usr/share/yunohost/helpers
 
 #=================================================
-# DOCKER CONTAINER DURDUR VE SİL
+# STOP AND REMOVE DOCKER CONTAINER
 #=================================================
-ynh_script_progression --message="Docker container durduruluyor..." --weight=3
+ynh_script_progression --message="Stopping Docker container..." --weight=3
 
 cd "$install_dir" 2>/dev/null && docker compose down --rmi local || true
 
 #=================================================
-# SERVİS KALDIR
+# REMOVE SERVICE
 #=================================================
-ynh_script_progression --message="Systemd servisi kaldırılıyor..." --weight=1
+ynh_script_progression --message="Removing systemd service..." --weight=1
 
 ynh_remove_systemd_config
 
 #=================================================
 # NGINX KALDIR
 #=================================================
-ynh_script_progression --message="Nginx yapılandırması kaldırılıyor..." --weight=1
+ynh_script_progression --message="Removing NGINX configuration..." --weight=1
 
 ynh_remove_nginx_config
 
@@ -28,13 +28,13 @@ ynh_remove_nginx_config
 ynh_remove_logrotate
 
 #=================================================
-# UYGULAMA DİZİNİ SİL
+# REMOVE APPLICATION DIRECTORY
 #=================================================
-ynh_script_progression --message="Uygulama dosyaları siliniyor..." --weight=2
+ynh_script_progression --message="Removing application files..." --weight=2
 
 ynh_secure_remove --file="$install_dir"
 
 #=================================================
 # TAMAMLANDI
 #=================================================
-ynh_script_progression --message="$app kaldırıldı." --last
+ynh_script_progression --message="$app removed." --last

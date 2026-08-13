@@ -5,7 +5,6 @@ packaging_format = 2
 id = "watchparty"
 name = "WatchParty"
 description.en = "Watch anything together in-sync with your friends — any site, screen share, chat, voice"
-description.tr = "Arkadaşlarınla senkron video izleme — herhangi bir site, ekran paylaşımı, sohbet, sesli görüşme"
 
 version = "1.0~ynh1"
 
@@ -29,23 +28,22 @@ ram.runtime = "1G"
 [install]
     [install.domain]
     type = "domain"
-    help.en = "Domain for WatchParty (e.g. watch.rraeyz.me)"
-    help.tr = "WatchParty için domain (örn: watch.rraeyz.me)"
+    help.en = "Domain for WatchParty (e.g. watch.example.com)"
 
     [install.init_main_permission]
     type = "group"
     default = "visitors"
 
     [install.youtube_api_key]
-    ask.en = "YouTube API key (optional, leave empty to disable YouTube search)"
-    ask.tr = "YouTube API anahtarı (opsiyonel, boş bırakabilirsin)"
+    ask.en = "YouTube Data API v3 key (optional)"
+    help.en = "Enables the YouTube search box. Leave empty to skip — you can add it later from the app's Configuration panel. Pasting YouTube links works either way."
     type = "string"
     default = ""
     optional = true
 
 [resources]
     [resources.system_user]
-    # YunoHost 'watchparty' adlı bir sistem kullanıcısı oluşturacak
+    # YunoHost will create a dedicated 'watchparty' system user
 
     [resources.ports]
     main.default = 8096

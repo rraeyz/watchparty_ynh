@@ -1,0 +1,51 @@
+#!/bin/bash
+source /usr/share/yunohost/helpers
+
+ynh_abort_if_errors
+
+#=================================================
+# READ CURRENT VALUES
+#=================================================
+get__youtube_api_key() {
+    echo "${youtube_api_key:-}"
+}
+
+get__room_capacity() {
+    echo "${room_capacity:-0}"
+}
+
+#=================================================
+# APPLY VALUES
+#=================================================
+set__youtube_api_key() {
+    ynh_app_setting_set --app="$app" --key=youtube_api_key --value="$youtube_api_key"
+}
+
+set__room_capacity() {
+    ynh_app_setting_set --app="$app" --key=room_capacity --value="$room_capacity"
+}
+
+#=================================================
+# REWRITE ENV AND RESTART SERVICE AFTER SAVING
+#=================================================
+ynh_app_config_apply() {
+    _ynh_app_config_apply
+
+    ynh_script_progression --message="Applying configuration..." --weight=3
+
+    # Regenerate .env with the new values
+    ynh_add_config --template="env" --destination="$install_dir/.env"
+    chmod 400 "$install_dir/.env"
+    chown root:root "$install_dir/.env"
+
+    # Restart container so env changes take effect
+    ynh_script_progression --message="Restarting service..." --weight=5
+    cd "$install_dir"
+    docker compose down
+    docker compose up -d
+    sleep 10
+
+    ynh_script_progression --message="Configuration updated." --last
+}
+
+ynh_app_config_run "$1"
