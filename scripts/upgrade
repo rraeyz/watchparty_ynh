@@ -16,8 +16,8 @@ ynh_script_progression --message="Updating WatchParty source..." --weight=3
 
 cd "$install_dir"
 git remote set-url origin https://github.com/rraeyz/watchparty.git
-git fetch --depth 1 origin master
-git reset --hard origin/master
+git fetch --depth 1 origin main
+git reset --hard origin/main
 
 chown -R root:root "$install_dir"
 chmod -R 750 "$install_dir"

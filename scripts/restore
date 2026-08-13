@@ -16,7 +16,7 @@ fi
 # RE-CLONE SOURCE CODE
 #=================================================
 mkdir -p "$install_dir"
-git clone --depth 1 https://github.com/rraeyz/watchparty.git "$install_dir"
+git clone --depth 1 --branch main https://github.com/rraeyz/watchparty.git "$install_dir"
 
 #=================================================
 # RESTORE BACKED-UP ENV FILE

@@ -25,7 +25,7 @@ mkdir -p "$install_dir"
 #=================================================
 ynh_script_progression --message="Fetching WatchParty source..." --weight=5
 
-git clone --depth 1 https://github.com/rraeyz/watchparty.git "$install_dir"
+git clone --depth 1 --branch main https://github.com/rraeyz/watchparty.git "$install_dir"
 
 chown -R root:root "$install_dir"
 chmod -R 750 "$install_dir"
