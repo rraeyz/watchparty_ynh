@@ -54,6 +54,18 @@ chmod 400 "$install_dir/.env"
 chown root:root "$install_dir/.env"
 
 #=================================================
+# PREPARE DATABASE INIT SCRIPT
+#=================================================
+# The postgres container runs as the 'postgres' user (uid 999), not root, so the
+# init script must live in a directory it can actually traverse and read.
+ynh_script_progression --message="Preparing database schema..." --weight=1
+
+mkdir -p "$install_dir/initdb"
+cp "$install_dir/sql/schema.sql" "$install_dir/initdb/01-schema.sql"
+chmod 755 "$install_dir" "$install_dir/initdb"
+chmod 644 "$install_dir/initdb/01-schema.sql"
+
+#=================================================
 # CREATE DOCKER COMPOSE
 #=================================================
 ynh_script_progression --message="Configuring Docker Compose..." --weight=1
@@ -66,8 +78,12 @@ ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docke
 ynh_script_progression --message="Building Docker image (may take 5-10 minutes)..." --weight=20
 
 cd "$install_dir"
-docker compose build --no-cache
-docker compose up -d
+docker compose build
+docker compose up -d || {
+    echo "--- PostgreSQL container logs ---"
+    docker compose logs postgres | tail -40
+    ynh_die --message="Containers failed to start. See the PostgreSQL logs above."
+}
 
 sleep 15
 

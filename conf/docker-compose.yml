@@ -9,13 +9,13 @@ services:
       - POSTGRES_DB=watchparty
     volumes:
       - watchparty-db:/var/lib/postgresql/data
-      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U watchparty -d watchparty"]
       interval: 10s
       timeout: 5s
-      retries: 5
-      start_period: 20s
+      retries: 10
+      start_period: 60s
     logging:
       driver: "json-file"
       options:

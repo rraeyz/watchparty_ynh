@@ -28,6 +28,13 @@ chmod -R 750 "$install_dir"
 
 ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docker-compose.yml"
 
+# The postgres container runs as uid 999, so its init script must be readable
+mkdir -p "$install_dir/initdb"
+cp "$install_dir/sql/schema.sql" "$install_dir/initdb/01-schema.sql"
+chmod 755 "$install_dir" "$install_dir/initdb"
+chmod 644 "$install_dir/initdb/01-schema.sql"
+chmod 400 "$install_dir/.env"
+
 #=================================================
 # BUILD AND START
 #=================================================
