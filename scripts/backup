@@ -1,12 +1,27 @@
 #!/bin/bash
 source /usr/share/yunohost/helpers
 
-ynh_script_progression --message="Backing up $app..." --weight=2
+ynh_script_progression --message="Backing up $app..." --weight=5
 
-# Back up the .env file (API keys etc.)
+#=================================================
+# DUMP THE DATABASE
+#=================================================
+# The database lives in a Docker volume, so dump it to a plain SQL file
+# that YunoHost's backup system can pick up.
+if docker ps --format '{{.Names}}' | grep -q "^${app}-db$"; then
+    docker exec "${app}-db" pg_dump -U watchparty watchparty \
+        > "$install_dir/db-backup.sql"
+    chmod 600 "$install_dir/db-backup.sql"
+    ynh_backup --src_path="$install_dir/db-backup.sql"
+fi
+
+#=================================================
+# BACK UP CONFIGURATION
+#=================================================
+# Contains API keys, Firebase credentials and the database password
 ynh_backup --src_path="$install_dir/.env"
 
-# Note: node_modules and source are not backed up (large, and re-cloned
-# from GitHub during restore). Only user-specific settings are kept.
+# Note: source code and node_modules are not backed up — they are re-cloned
+# and rebuilt on restore, which keeps backups small.
 
 ynh_script_progression --message="$app backup complete." --last

@@ -6,7 +6,9 @@ source /usr/share/yunohost/helpers
 #=================================================
 ynh_script_progression --message="Stopping Docker container..." --weight=3
 
-cd "$install_dir" 2>/dev/null && docker compose down --rmi local || true
+# --volumes also deletes the PostgreSQL data (rooms, accounts).
+# Take a YunoHost backup first if you want to keep it.
+cd "$install_dir" 2>/dev/null && docker compose down --rmi local --volumes || true
 
 #=================================================
 # REMOVE SERVICE

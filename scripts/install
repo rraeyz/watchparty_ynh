@@ -35,9 +35,19 @@ chmod -R 750 "$install_dir"
 #=================================================
 ynh_script_progression --message="Creating .env file..." --weight=1
 
-# Default setting for the config panel
+# Default settings for the config panel
 room_capacity=0
 ynh_app_setting_set --app="$app" --key=room_capacity --value="$room_capacity"
+
+firebase_config=""
+ynh_app_setting_set --app="$app" --key=firebase_config --value="$firebase_config"
+
+firebase_admin_config=""
+ynh_app_setting_set --app="$app" --key=firebase_admin_config --value="$firebase_admin_config"
+
+# Generate a random password for the bundled PostgreSQL container
+db_pwd=$(ynh_string_random --length=32)
+ynh_app_setting_set --app="$app" --key=db_pwd --value="$db_pwd"
 
 ynh_add_config --template="env" --destination="$install_dir/.env"
 chmod 400 "$install_dir/.env"

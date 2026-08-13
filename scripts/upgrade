@@ -25,6 +25,24 @@ chmod -R 750 "$install_dir"
 #=================================================
 # UPDATE ENV AND DOCKER COMPOSE
 #=================================================
+# Ensure settings introduced in later versions exist
+if [ -z "${db_pwd:-}" ]; then
+    db_pwd=$(ynh_string_random --length=32)
+    ynh_app_setting_set --app="$app" --key=db_pwd --value="$db_pwd"
+fi
+if [ -z "${room_capacity:-}" ]; then
+    room_capacity=0
+    ynh_app_setting_set --app="$app" --key=room_capacity --value="$room_capacity"
+fi
+if [ -z "${firebase_config:-}" ]; then
+    firebase_config=""
+    ynh_app_setting_set --app="$app" --key=firebase_config --value=""
+fi
+if [ -z "${firebase_admin_config:-}" ]; then
+    firebase_admin_config=""
+    ynh_app_setting_set --app="$app" --key=firebase_admin_config --value=""
+fi
+
 ynh_add_config --template="env" --destination="$install_dir/.env"
 chmod 400 "$install_dir/.env"
 
@@ -36,7 +54,7 @@ ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docke
 ynh_script_progression --message="Rebuilding Docker image..." --weight=20
 
 cd "$install_dir"
-docker compose build --no-cache
+docker compose build
 docker compose up -d
 sleep 15
 

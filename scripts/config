@@ -14,33 +14,38 @@ get__room_capacity() {
     echo "${room_capacity:-0}"
 }
 
-#=================================================
-# APPLY VALUES
-#=================================================
-set__youtube_api_key() {
-    ynh_app_setting_set --app="$app" --key=youtube_api_key --value="$youtube_api_key"
+get__firebase_config() {
+    echo "${firebase_config:-}"
 }
 
-set__room_capacity() {
-    ynh_app_setting_set --app="$app" --key=room_capacity --value="$room_capacity"
+get__firebase_admin_config() {
+    echo "${firebase_admin_config:-}"
 }
 
 #=================================================
-# REWRITE ENV AND RESTART SERVICE AFTER SAVING
+# APPLY CONFIGURATION
 #=================================================
 ynh_app_config_apply() {
+    # Remember whether the client-side Firebase config changed:
+    # VITE_ variables are baked in at build time, so a change means we must rebuild.
+    local old_firebase_config="${firebase_config:-}"
+
     _ynh_app_config_apply
 
     ynh_script_progression --message="Applying configuration..." --weight=3
 
-    # Regenerate .env with the new values
     ynh_add_config --template="env" --destination="$install_dir/.env"
     chmod 400 "$install_dir/.env"
     chown root:root "$install_dir/.env"
 
-    # Restart container so env changes take effect
-    ynh_script_progression --message="Restarting service..." --weight=5
     cd "$install_dir"
+
+    if [ "$old_firebase_config" != "${firebase_config:-}" ]; then
+        ynh_script_progression --message="Firebase config changed, rebuilding..." --weight=15
+        docker compose build watchparty
+    fi
+
+    ynh_script_progression --message="Restarting service..." --weight=5
     docker compose down
     docker compose up -d
     sleep 10

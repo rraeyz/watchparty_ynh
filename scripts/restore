@@ -4,7 +4,7 @@ source /usr/share/yunohost/helpers
 ynh_script_progression --message="Restoring $app..." --weight=5
 
 #=================================================
-# DOCKER KONTROL
+# CHECK DOCKER
 #=================================================
 if ! command -v docker &>/dev/null; then
     curl -fsSL https://get.docker.com | bash
@@ -19,23 +19,38 @@ mkdir -p "$install_dir"
 git clone --depth 1 --branch main https://github.com/rraeyz/watchparty.git "$install_dir"
 
 #=================================================
-# RESTORE BACKED-UP ENV FILE
+# RESTORE BACKED-UP FILES
 #=================================================
 ynh_restore_file --origin_path="$install_dir/.env"
 chmod 400 "$install_dir/.env"
 chown -R root:root "$install_dir"
 chmod -R 750 "$install_dir"
 
-#=================================================
-# DOCKER COMPOSE VE BUILD
-#=================================================
 ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docker-compose.yml"
 
+#=================================================
+# BUILD AND START
+#=================================================
 cd "$install_dir"
-docker compose build --no-cache
+docker compose build
 docker compose up -d
-sleep 15
 
+# Wait for PostgreSQL to accept connections before restoring data
+sleep 20
+
+#=================================================
+# RESTORE THE DATABASE
+#=================================================
+if ynh_restore_file --origin_path="$install_dir/db-backup.sql" --not_mandatory; then
+    ynh_script_progression --message="Restoring database..." --weight=5
+    docker exec -i "${app}-db" psql -U watchparty -d watchparty \
+        < "$install_dir/db-backup.sql"
+    rm -f "$install_dir/db-backup.sql"
+fi
+
+#=================================================
+# SYSTEM CONFIGURATION
+#=================================================
 ynh_add_nginx_config
 ynh_add_systemd_config
 systemctl enable "$app.service" --quiet

@@ -1,10 +1,36 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: __APP__-db
+    restart: always
+    environment:
+      - POSTGRES_USER=watchparty
+      - POSTGRES_PASSWORD=__DB_PWD__
+      - POSTGRES_DB=watchparty
+    volumes:
+      - watchparty-db:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U watchparty -d watchparty"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   watchparty:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: __APP__
     restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "127.0.0.1:__PORT__:8080"
     env_file:
@@ -15,15 +41,11 @@ services:
       - HOST=0.0.0.0
     mem_limit: 1g
     memswap_limit: 1g
-    healthcheck:
-      test: ["CMD", "node", "-e",
-             "require('http').get('http://localhost:8080/', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 20s
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  watchparty-db:

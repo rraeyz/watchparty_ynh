@@ -3,12 +3,29 @@ version = "1.0"
 [main]
 name.en = "Configuration"
 
+    [main.accounts]
+    name.en = "Accounts (Firebase)"
+
+        [main.accounts.firebase_config]
+        ask.en = "Firebase web config (JSON)"
+        help.en = "Enables sign-in and user accounts. Create a free project at console.firebase.google.com, add a Web app, and paste the SDK config JSON here (the object starting with apiKey). Leave empty to disable accounts entirely — rooms still work without login. Changing this triggers a rebuild."
+        type = "text"
+        default = ""
+        optional = true
+
+        [main.accounts.firebase_admin_config]
+        ask.en = "Firebase Admin SDK config (JSON)"
+        help.en = "Required if you set the web config above. In Firebase console: Project settings > Service accounts > Generate new private key. Paste the whole JSON file contents here."
+        type = "text"
+        default = ""
+        optional = true
+
     [main.youtube]
     name.en = "YouTube integration"
 
         [main.youtube.youtube_api_key]
         ask.en = "YouTube Data API v3 key"
-        help.en = "Optional. Enables searching YouTube from the search box. Get a key at console.developers.google.com. Leave empty to disable search — pasting YouTube links still works."
+        help.en = "Optional. Enables searching YouTube from the search box. Get a key at console.developers.google.com. Note: the default quota allows roughly 100 searches per day across all users. Leave empty to disable search — pasting YouTube links still works."
         type = "string"
         default = ""
         optional = true
