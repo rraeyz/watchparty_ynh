@@ -1,0 +1,84 @@
+#!/bin/bash
+source /usr/share/yunohost/helpers
+
+#=================================================
+# DOCKER KURULUMU
+#=================================================
+ynh_script_progression --message="Docker kontrol ediliyor..." --weight=3
+
+if ! command -v docker &>/dev/null; then
+    ynh_script_progression --message="Docker kuruluyor..." --weight=5
+    curl -fsSL https://get.docker.com | bash
+    systemctl enable docker
+    systemctl start docker
+fi
+
+#=================================================
+# UYGULAMA DİZİNİNİ HAZIRLA
+#=================================================
+ynh_script_progression --message="Dizin hazırlanıyor..." --weight=1
+
+mkdir -p "$install_dir"
+
+#=================================================
+# WATCHPARTY KAYNAK KODUNU ÇEK
+#=================================================
+ynh_script_progression --message="WatchParty kaynak kodu indiriliyor..." --weight=5
+
+git clone --depth 1 https://github.com/rraeyz/watchparty.git "$install_dir"
+
+chown -R root:root "$install_dir"
+chmod -R 750 "$install_dir"
+
+#=================================================
+# ENV DOSYASINI OLUŞTUR
+#=================================================
+ynh_script_progression --message=".env dosyası oluşturuluyor..." --weight=1
+
+ynh_add_config --template="env" --destination="$install_dir/.env"
+chmod 400 "$install_dir/.env"
+chown root:root "$install_dir/.env"
+
+#=================================================
+# DOCKER COMPOSE OLUŞTUR
+#=================================================
+ynh_script_progression --message="Docker Compose yapılandırılıyor..." --weight=1
+
+ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docker-compose.yml"
+
+#=================================================
+# DOCKER IMAGE BUILD ET VE BAŞLAT
+#=================================================
+ynh_script_progression --message="Docker image build ediliyor (5-10 dakika sürebilir)..." --weight=20
+
+cd "$install_dir"
+docker compose build --no-cache
+docker compose up -d
+
+sleep 15
+
+#=================================================
+# NGINX YAPILANDIRMASI
+#=================================================
+ynh_script_progression --message="Nginx yapılandırılıyor..." --weight=2
+
+ynh_add_nginx_config
+
+#=================================================
+# SYSTEMD SERVİSİ
+#=================================================
+ynh_script_progression --message="Systemd servisi oluşturuluyor..." --weight=1
+
+ynh_add_systemd_config
+systemctl enable "$app.service" --quiet
+ynh_systemd_action --service_name="$app" --action="start"
+
+#=================================================
+# LOG ROTATION
+#=================================================
+ynh_use_logrotate
+
+#=================================================
+# TAMAMLANDI
+#=================================================
+ynh_script_progression --message="$app başarıyla kuruldu! https://$domain adresinden erişebilirsin." --last
