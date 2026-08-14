@@ -90,6 +90,10 @@ ynh_script_progression --message="Building Docker image (may take 5-10 minutes).
 
 cd "$install_dir"
 docker compose build
+# Clear any database volume left behind by a previous failed install: postgres
+# only applies POSTGRES_PASSWORD on first init, so a stale volume would reject
+# the freshly generated password.
+docker compose down --volumes || true
 docker compose up -d || {
     echo "--- PostgreSQL container logs ---"
     docker compose logs postgres | tail -40
