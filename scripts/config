@@ -1,42 +1,25 @@
 #!/bin/bash
 source /usr/share/yunohost/helpers
+source _common.sh
 
 ynh_abort_if_errors
 
 #=================================================
-# READ CURRENT VALUES
-#=================================================
-get__youtube_api_key() {
-    echo "${youtube_api_key:-}"
-}
-
-get__room_capacity() {
-    echo "${room_capacity:-0}"
-}
-
-get__firebase_config() {
-    echo "${firebase_config:-}"
-}
-
-get__firebase_admin_config() {
-    echo "${firebase_admin_config:-}"
-}
-
-#=================================================
 # APPLY CONFIGURATION
 #=================================================
+# Options in config_panel.toml are bound to app settings of the same name
+# automatically, so no custom get__/set__ functions are needed here.
 ynh_app_config_apply() {
-    # Remember whether the client-side Firebase config changed:
-    # VITE_ variables are baked in at build time, so a change means we must rebuild.
-    local old_firebase_config="${firebase_config:-}"
+    # VITE_ variables are baked in at build time, so a change to the client-side
+    # Firebase config means the frontend must be rebuilt, not just restarted.
+    local old_firebase_config
+    old_firebase_config="$(ynh_app_setting_get --app="$app" --key=firebase_config)"
 
     _ynh_app_config_apply
 
     ynh_script_progression --message="Applying configuration..." --weight=3
 
-    ynh_add_config --template="env" --destination="$install_dir/.env"
-    chmod 400 "$install_dir/.env"
-    chown root:root "$install_dir/.env"
+    watchparty_write_env
 
     cd "$install_dir"
 

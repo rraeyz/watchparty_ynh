@@ -1,5 +1,6 @@
 #!/bin/bash
 source /usr/share/yunohost/helpers
+source _common.sh
 
 #=================================================
 # DOCKER KURULUMU
@@ -49,9 +50,7 @@ ynh_app_setting_set --app="$app" --key=firebase_admin_config --value="$firebase_
 db_pwd=$(ynh_string_random --length=32)
 ynh_app_setting_set --app="$app" --key=db_pwd --value="$db_pwd"
 
-ynh_add_config --template="env" --destination="$install_dir/.env"
-chmod 400 "$install_dir/.env"
-chown root:root "$install_dir/.env"
+watchparty_write_env
 
 #=================================================
 # PREPARE DATABASE INIT SCRIPT

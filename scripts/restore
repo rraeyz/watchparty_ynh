@@ -1,5 +1,6 @@
 #!/bin/bash
 source /usr/share/yunohost/helpers
+source _common.sh
 
 ynh_script_progression --message="Restoring $app..." --weight=5
 
@@ -22,7 +23,6 @@ git clone --depth 1 --branch main https://github.com/rraeyz/watchparty.git "$ins
 # RESTORE BACKED-UP FILES
 #=================================================
 ynh_restore_file --origin_path="$install_dir/.env"
-chmod 400 "$install_dir/.env"
 chown -R root:root "$install_dir"
 chmod -R 750 "$install_dir"
 

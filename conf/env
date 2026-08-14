@@ -4,14 +4,12 @@
 # Database (permanent rooms, room locking, user data)
 DATABASE_URL=postgresql://watchparty:__DB_PWD__@postgres:5432/watchparty?sslmode=disable
 
-# Firebase authentication (accounts / sign-in)
-# Client-side config, baked in at build time
-VITE_FIREBASE_CONFIG=__FIREBASE_CONFIG__
-# Server-side admin credentials, used to verify accounts
-FIREBASE_ADMIN_SDK_CONFIG=__FIREBASE_ADMIN_CONFIG__
-
 # YouTube search
 YOUTUBE_API_KEY=__YOUTUBE_API_KEY__
 
 # Room settings
 ROOM_CAPACITY=__ROOM_CAPACITY__
+
+# Firebase credentials are appended below by the install/upgrade/config scripts.
+# They are written directly rather than substituted, because the JSON contains
+# characters (@, /) that break YunoHost's sed-based template substitution.
