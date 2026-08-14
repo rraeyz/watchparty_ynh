@@ -9,6 +9,10 @@ ynh_abort_if_errors
 #=================================================
 # Options in config_panel.toml are bound to app settings of the same name
 # automatically, so no custom get__/set__ functions are needed here.
+#
+# Note: no ynh_script_progression calls in here — the config panel doesn't
+# declare progression weights, so calling it throws "substring expression < 0"
+# and aborts the whole operation.
 ynh_app_config_apply() {
     # VITE_ variables are baked in at build time, so a change to the client-side
     # Firebase config means the frontend must be rebuilt, not just restarted.
@@ -17,23 +21,17 @@ ynh_app_config_apply() {
 
     _ynh_app_config_apply
 
-    ynh_script_progression --message="Applying configuration..." --weight=3
-
     watchparty_write_env
 
     cd "$install_dir"
 
     if [ "$old_firebase_config" != "${firebase_config:-}" ]; then
-        ynh_script_progression --message="Firebase config changed, rebuilding..." --weight=15
         docker compose build watchparty
     fi
 
-    ynh_script_progression --message="Restarting service..." --weight=5
     docker compose down
     docker compose up -d
     sleep 10
-
-    ynh_script_progression --message="Configuration updated." --last
 }
 
 ynh_app_config_run "$1"
