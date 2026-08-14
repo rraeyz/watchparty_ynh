@@ -1,6 +1,5 @@
 #!/bin/bash
 source /usr/share/yunohost/helpers
-source _common.sh
 
 ynh_script_progression --message="Restoring $app..." --weight=5
 

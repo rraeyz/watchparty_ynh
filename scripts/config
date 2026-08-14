@@ -1,6 +1,5 @@
 #!/bin/bash
 source /usr/share/yunohost/helpers
-source _common.sh
 
 ynh_abort_if_errors
 
@@ -21,7 +20,12 @@ ynh_app_config_apply() {
 
     _ynh_app_config_apply
 
-    watchparty_write_env
+    # Firebase credentials contain '@' and '/', which break sed substitution
+    ynh_add_config --template="env" --destination="$install_dir/.env"
+    printf 'VITE_FIREBASE_CONFIG=%s\n' "${firebase_config:-}" >> "$install_dir/.env"
+    printf 'FIREBASE_ADMIN_SDK_CONFIG=%s\n' "${firebase_admin_config:-}" >> "$install_dir/.env"
+    chmod 400 "$install_dir/.env"
+    chown root:root "$install_dir/.env"
 
     cd "$install_dir"
 
