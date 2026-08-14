@@ -16,11 +16,11 @@ ynh_script_progression --message="Updating WatchParty source..." --weight=3
 
 cd "$install_dir"
 # YunoHost's config helpers chown files to the app user, so git (running as
-# root) refuses to touch the repo unless we mark it as trusted.
-git config --global --add safe.directory "$install_dir" || true
-git remote set-url origin https://github.com/rraeyz/watchparty.git
-git fetch --depth 1 origin main
-git reset --hard origin/main
+# root) refuses to touch the repo. Pass safe.directory per-command rather than
+# using --global, which needs $HOME and that isn't set in app scripts.
+git -c safe.directory="$install_dir" remote set-url origin https://github.com/rraeyz/watchparty.git
+git -c safe.directory="$install_dir" fetch --depth 1 origin main
+git -c safe.directory="$install_dir" reset --hard origin/main
 
 chown -R root:root "$install_dir"
 chmod -R 750 "$install_dir"
