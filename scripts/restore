@@ -19,11 +19,19 @@ mkdir -p "$install_dir"
 git clone --depth 1 --branch main https://github.com/rraeyz/watchparty.git "$install_dir"
 
 #=================================================
-# RESTORE BACKED-UP FILES
+# REGENERATE CONFIGURATION
 #=================================================
-ynh_restore_file --origin_path="$install_dir/.env"
+# The .env file is rebuilt from the app settings (which YunoHost restores
+# automatically) rather than restored verbatim — that way a malformed .env in
+# an old backup can't break the restore.
 chown -R root:root "$install_dir"
 chmod -R 750 "$install_dir"
+
+ynh_add_config --template="env" --destination="$install_dir/.env"
+printf 'VITE_FIREBASE_CONFIG=%s\n' \
+    "$(printf '%s' "${firebase_config:-}" | tr -d '\n\r')" >> "$install_dir/.env"
+printf 'FIREBASE_ADMIN_SDK_CONFIG=%s\n' \
+    "$(printf '%s' "${firebase_admin_config:-}" | tr -d '\n\r')" >> "$install_dir/.env"
 
 ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docker-compose.yml"
 

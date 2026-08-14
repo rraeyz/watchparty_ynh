@@ -26,6 +26,9 @@ mkdir -p "$install_dir"
 ynh_script_progression --message="Fetching WatchParty source..." --weight=5
 
 git clone --depth 1 --branch main https://github.com/rraeyz/watchparty.git "$install_dir"
+# Config helpers chown files to the app user; mark the repo trusted so later
+# upgrades (running as root) can still use git here.
+git config --global --add safe.directory "$install_dir" || true
 
 chown -R root:root "$install_dir"
 chmod -R 750 "$install_dir"

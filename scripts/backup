@@ -16,10 +16,11 @@ if docker ps --format '{{.Names}}' | grep -q "^${app}-db$"; then
 fi
 
 #=================================================
-# BACK UP CONFIGURATION
+# CONFIGURATION
 #=================================================
-# Contains API keys, Firebase credentials and the database password
-ynh_backup --src_path="$install_dir/.env"
+# .env is not backed up: it's regenerated from the app settings on restore,
+# which YunoHost backs up automatically. Backing up the file itself risks
+# restoring a malformed one.
 
 # Note: source code and node_modules are not backed up — they are re-cloned
 # and rebuilt on restore, which keeps backups small.
