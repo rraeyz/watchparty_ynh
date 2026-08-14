@@ -48,6 +48,12 @@ ynh_app_setting_set --app="$app" --key=firebase_config --value="$firebase_config
 firebase_admin_config=""
 ynh_app_setting_set --app="$app" --key=firebase_admin_config --value="$firebase_admin_config"
 
+opensubtitles_key=""
+ynh_app_setting_set --app="$app" --key=opensubtitles_key --value="$opensubtitles_key"
+
+subtitle_languages="tr,en"
+ynh_app_setting_set --app="$app" --key=subtitle_languages --value="$subtitle_languages"
+
 # Generate a random password for the bundled PostgreSQL container
 db_pwd=$(ynh_string_random --length=32)
 ynh_app_setting_set --app="$app" --key=db_pwd --value="$db_pwd"

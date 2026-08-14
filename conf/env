@@ -7,6 +7,10 @@ DATABASE_URL=postgresql://watchparty:__DB_PWD__@postgres:5432/watchparty?sslmode
 # YouTube search
 YOUTUBE_API_KEY=__YOUTUBE_API_KEY__
 
+# Subtitles
+OPENSUBTITLES_KEY=__OPENSUBTITLES_KEY__
+SUBTITLE_LANGUAGES=__SUBTITLE_LANGUAGES__
+
 # Room settings
 ROOM_CAPACITY=__ROOM_CAPACITY__
 

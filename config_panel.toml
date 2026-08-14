@@ -30,6 +30,23 @@ name.en = "Configuration"
         default = ""
         optional = true
 
+    [main.subtitles]
+    name.en = "Subtitles (OpenSubtitles)"
+
+        [main.subtitles.opensubtitles_key]
+        ask.en = "OpenSubtitles API key"
+        help.en = "Optional. Lets the player fetch subtitles automatically for videos it can identify. Register a free consumer at opensubtitles.com/consumers — the free tier allows a limited number of downloads per day."
+        type = "string"
+        default = ""
+        optional = true
+
+        [main.subtitles.subtitle_languages]
+        ask.en = "Subtitle languages"
+        help.en = "Comma-separated ISO language codes to search, in order of preference. Example: tr,en"
+        type = "string"
+        default = "tr,en"
+        optional = true
+
     [main.rooms]
     name.en = "Room settings"
 

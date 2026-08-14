@@ -45,6 +45,14 @@ if [ -z "${firebase_admin_config:-}" ]; then
     firebase_admin_config=""
     ynh_app_setting_set --app="$app" --key=firebase_admin_config --value=""
 fi
+if [ -z "${opensubtitles_key:-}" ]; then
+    opensubtitles_key=""
+    ynh_app_setting_set --app="$app" --key=opensubtitles_key --value=""
+fi
+if [ -z "${subtitle_languages:-}" ]; then
+    subtitle_languages="tr,en"
+    ynh_app_setting_set --app="$app" --key=subtitle_languages --value="$subtitle_languages"
+fi
 
 # Firebase credentials contain '@' and '/', which break sed-based substitution.
 # Newlines are stripped: .env is one KEY=VALUE per line.
