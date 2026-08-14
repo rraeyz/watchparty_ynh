@@ -20,10 +20,13 @@ ynh_app_config_apply() {
 
     _ynh_app_config_apply
 
-    # Firebase credentials contain '@' and '/', which break sed substitution
+    # Firebase credentials contain '@' and '/', which break sed substitution.
+    # Newlines are stripped: .env is one KEY=VALUE per line.
     ynh_add_config --template="env" --destination="$install_dir/.env"
-    printf 'VITE_FIREBASE_CONFIG=%s\n' "${firebase_config:-}" >> "$install_dir/.env"
-    printf 'FIREBASE_ADMIN_SDK_CONFIG=%s\n' "${firebase_admin_config:-}" >> "$install_dir/.env"
+    printf 'VITE_FIREBASE_CONFIG=%s\n' \
+        "$(printf '%s' "${firebase_config:-}" | tr -d '\n\r')" >> "$install_dir/.env"
+    printf 'FIREBASE_ADMIN_SDK_CONFIG=%s\n' \
+        "$(printf '%s' "${firebase_admin_config:-}" | tr -d '\n\r')" >> "$install_dir/.env"
     chmod 400 "$install_dir/.env"
     chown root:root "$install_dir/.env"
 

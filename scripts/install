@@ -51,9 +51,13 @@ ynh_app_setting_set --app="$app" --key=db_pwd --value="$db_pwd"
 
 # Firebase credentials are JSON blobs containing '@' and '/', which break
 # YunoHost's sed-based ynh_replace_vars, so they're appended verbatim instead.
+# Newlines are stripped because .env is parsed one KEY=VALUE per line, and the
+# Admin SDK file Firebase hands you is pretty-printed across many lines.
 ynh_add_config --template="env" --destination="$install_dir/.env"
-printf 'VITE_FIREBASE_CONFIG=%s\n' "${firebase_config:-}" >> "$install_dir/.env"
-printf 'FIREBASE_ADMIN_SDK_CONFIG=%s\n' "${firebase_admin_config:-}" >> "$install_dir/.env"
+printf 'VITE_FIREBASE_CONFIG=%s\n' \
+    "$(printf '%s' "${firebase_config:-}" | tr -d '\n\r')" >> "$install_dir/.env"
+printf 'FIREBASE_ADMIN_SDK_CONFIG=%s\n' \
+    "$(printf '%s' "${firebase_admin_config:-}" | tr -d '\n\r')" >> "$install_dir/.env"
 chmod 400 "$install_dir/.env"
 chown root:root "$install_dir/.env"
 
